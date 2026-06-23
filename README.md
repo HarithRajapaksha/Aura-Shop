@@ -1,129 +1,86 @@
-# AuraShop E-Commerce Web API Backend
+# AuraShop E-Commerce Client (Frontend)
 
-A robust, secure, and feature-rich e-commerce backend built with **ASP.NET Core 10.0**, **Entity Framework Core**, and **SQLite**. It supports JWT-based user authentication, role-based authorization (Admin & Customer), shopping cart synchronization, order placement, stock management, and Cloudinary-integrated image upload services.
+A modern, fast, and visually stunning e-commerce frontend built using **Next.js 16 (App Router)**, **React 19**, **Tailwind CSS 4**, and **TypeScript**. 
 
----
-
-## 🛠️ Technology Stack
-
-* **Runtime & Framework**: .NET 10.0 / ASP.NET Core Web API
-* **Database & ORM**: SQLite Database + Entity Framework Core (Code-First)
-* **Security & Auth**: JWT (JSON Web Tokens) Bearer Authentication + BCrypt.Net for password hashing
-* **Cloud Storage**: Cloudinary (for product image uploads and hosting)
-* **Serializer**: System.Text.Json (configured with cycle ignoring to support deep model hierarchies)
+AuraShop delivers a premium shopping experience featuring vibrant HSL gradients, glassmorphism, responsive catalogs, slide-out carts, shipping portals, and a comprehensive administration dashboard for managing inventory and orders.
 
 ---
 
-## 📂 Project Architecture & Components
+## ✨ Key Features
 
-The application follows a clean MVC/Controller-based API architecture:
-* **Models (`/Model`)**: Database entities defining the schema (User, Product, ProductImage, Category, Cart, CartItem, Order, OrderItems).
-* **Data Context (`/Data`)**: `AppDbContext` handles entity mappings, and `DbInitializer` handles database migrations and seeds initial admin/customer accounts and product catalogs on startup.
-* **DTOs (`/DTO`)**: Data Transfer Objects to handle clean API payloads (Cart DTOs, Login/Registration DTOs, Product DTOs).
-* **Services (`/Services`)**: Helper services like `PhotoService` for Cloudinary file uploads.
-* **Controllers (`/Controller`)**: HTTP endpoints mapping business logic to client requests.
+### 👤 Customer Experience
+* **Secure Auth Gateway (`/login` & `/register`)**: Session token persistence using `AuthContext`. Restricts registration to standard Customer accounts to protect administrative access.
+* **Responsive Product Catalog (`/`)**: Real-time product search, category filter pills, sorting by price, and animated hover grids.
+* **Product Detail Gallery (`/products/[id]`)**: Dynamic multi-image gallery with a thumbnail selector, live stock indicators, and quantity adjusters.
+* **Interactive Shopping Cart (`/cart`)**: Client-side cart item tracker synced automatically with the backend DB using `CartContext`.
+* **Secured Checkout (`/checkout`)**: Mock payment entry card and shipping information forms that automatically create verified orders and deduct stock on successful processing.
+* **Order History Logs (`/orders`)**: Interactive status panels displaying past purchases and color-coded status badges (Pending, Shipped, Delivered).
 
----
-
-## 🔒 Default Test Accounts (Auto-Seeded)
-
-The system automatically seeds the following testing credentials on initial startup:
-* **Administrator**: `admin@ecommerce.com` / `Admin123!`
-* **Customer**: `customer@ecommerce.com` / `Customer123!`
-
----
-
-## 🛣️ API Endpoints
-
-### 🔑 Authentication (`api/User`)
-* `POST /api/User/register` - Registers a new customer account (`UserRole.User`).
-* `POST /api/User/register-admin` - Registers a new administrator (requires Admin role authentication).
-* `POST /api/User/login` - Authenticates user and returns a JWT token.
-
-### 📦 Product Catalog (`api/Product`)
-* `GET /api/Product` - Retrieves products list (supports optional `categoryId` and `search` query parameters).
-* `GET /api/Product/{id}` - Retrieves details for a specific product.
-* `POST /api/Product/add-product` - Creates a new product card (Admin only).
-* `PATCH /api/Product/update-products/{id}` - Updates a product's details and image list (Admin only).
-* `DELETE /api/Product/delete-product/{id}` - Deletes a product (Admin only).
-
-### 🏷️ Categories (`api/Category`)
-* `GET /api/Category` - Retrieves all product categories.
-* `POST /api/Category/add-category` - Adds a new category (Admin only).
-* `DELETE /api/Category/delete-category/{id}` - Deletes a category (Admin only).
-
-### 🛒 Shopping Cart (`api/Cart`)
-* `GET /api/Cart` - Retrieves the active user's cart (JWT required).
-* `POST /api/Cart/add` - Adds a product to the cart (JWT required).
-* `PUT /api/Cart/update-item/{productId}` - Updates item quantity in cart (JWT required).
-* `DELETE /api/Cart/remove-item/{productId}` - Removes an item from the cart (JWT required).
-* `DELETE /api/Cart/clear` - Clears the active cart (JWT required).
-
-### 🧾 Orders Management (`api/Order`)
-* `POST /api/Order/checkout` - Places an order from the user's active cart items. Subtracts stock levels (JWT required).
-* `GET /api/Order/my-orders` - Retrieves the order history for the logged-in customer (JWT required).
-* `GET /api/Order` - Lists all customer orders in the system (Admin only).
-* `PATCH /api/Order/{id}/status` - Updates an order's fulfillment status (Admin only).
-
-### 🖼️ Cloudinary Images (`api/Images`)
-* `POST /api/Images/upload` - Uploads a local image file to Cloudinary and returns its URL & Public ID.
-* `DELETE /api/Images/delete/{publicId}` - Deletes an image from Cloudinary (Admin only).
+### 🛠️ Administrative Dashboards (`/admin`)
+* **Admin Layout & Navigation**: Responsive sidebar navigation with active path markers.
+* **Inventory Manager (`/admin/products`)**:
+  * Create new items and edit descriptions, prices, categories, and stock numbers.
+  * **Multi-Image Cloud Uploader**: Upload multiple files to Cloudinary at once. Reorder or delete preview thumbnails and designate a "Primary" cover photo.
+  * Delete products with single-click confirmation.
+* **Category Manager (`/admin/categories`)**: Create new department labels dynamically to populate filters.
+* **Fulfillment Desk (`/admin/orders`)**: View all customer orders, user emails, dates, order items, and switch order status dropdowns to trigger state updates (e.g. Shipped).
+* **Create Administrators (`/admin/admins`)**: Restricted portal allowing logged-in Admins to register new admin users safely.
 
 ---
 
-## 🚀 How to Run the Backend
+## 📂 Project Structure
+
+```
+ecommercfrontend/
+├── app/                  # Next.js App Router Pages
+│   ├── admin/            # Administrative Protected Pages (Products, Orders, Admins)
+│   ├── cart/             # Shopping Cart Summary View
+│   ├── checkout/         # Shipping & Mock Payment Portal
+│   ├── login/            # Login Portal
+│   ├── orders/           # Customer Order History Logs
+│   ├── products/         # Product Detailed Dynamic Pages
+│   ├── register/         # Customer Registration Page
+│   ├── layout.tsx        # Global HTML Wrappers & Context Injectors
+│   └── page.tsx          # Store Catalog Landing Page
+├── components/           # Reusable UI Elements (Header, Footer, ProductCard)
+├── context/              # React Context Providers (AuthContext, CartContext)
+├── lib/                  # TypeScript Types & API Fetch Services
+│   ├── api.ts            # Centralized API Fetcher (handles JWT injection & endpoints)
+│   └── types.ts          # TypeScript shared model definitions
+├── public/               # Static assets & public images
+├── next.config.ts        # Next.js Config properties
+├── tsconfig.json         # TypeScript compiler configurations
+└── package.json          # Dependency packages list
+```
+
+---
+
+## 🚀 How to Run the Frontend
 
 ### 1. Prerequisites
-* Install [.NET 10.0 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
-* Ensure a command line or terminal is available (Powershell/Bash)
+* Install [Node.js (v18.0 or newer)](https://nodejs.org/en)
+* Make sure the backend API server is running at `http://localhost:5074`
 
-### 2. Configure Environment Settings
-Open `appsettings.json` and configure your Database Connection String, JWT Options, and Cloudinary Settings:
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Data Source=ecommerce.db"
-  },
-  "Jwt": {
-    "Key": "YOUR_SUPER_SECRET_JWT_KEY_MIN_32_CHARS",
-    "Issuer": "http://localhost:5074",
-    "Audience": "http://localhost:3000"
-  },
-  "CloudinarySettings": {
-    "CloudName": "your-cloud-name",
-    "ApiKey": "your-api-key",
-    "ApiSecret": "your-api-secret"
-  }
-}
-```
-
-### 3. Restore and Build
-Run the following commands in the directory containing `ECommerceApI.csproj`:
+### 2. Installation
+Navigate into the `ecommercfrontend` folder and install package dependencies:
 ```bash
-# Restore package dependencies
-dotnet restore
-
-# Build the project
-dotnet build
+npm install
 ```
 
-### 4. Database Migrations
-Migrations will apply automatically on startup. If you want to update the schema manually:
+### 3. Run Development Server
+Start the Next.js dev server on your local machine:
 ```bash
-# Install dotnet-ef if not already installed
-dotnet tool install --global dotnet-ef
+npm run dev
+```
+Open [http://localhost:3000](http://localhost:3000) in your web browser to browse the store.
 
-# Apply database updates
-dotnet ef database update
+### 4. Build Production Bundle
+To compile a optimized production bundle, execute:
+```bash
+npm run build
 ```
 
-### 5. Run the Server
-Launch the server using the local HTTP profile (defaulting to port `5074`):
-```bash
-dotnet run --launch-profile http
-```
-For automatic compilation on code change, use:
-```bash
-dotnet watch run --launch-profile http
-```
-The server will start listening at `http://localhost:5074`.
+---
+
+## 🔗 Connection with Backend API
+The frontend is configured to call the API base url at `http://localhost:5074/api` using the custom fetch wrapper (`fetchWithAuth`) in [api.ts](file:///d:/.netProject/MyApp/ecommercfrontend/lib/api.ts). It automatically reads the JWT token from `localStorage` and attaches it as a Bearer authentication header.
