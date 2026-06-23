@@ -1,0 +1,19 @@
+## Build artifacts
+bin/
+obj/
+
+## Databases
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+## User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+## Visual Studio cache and settings
+.vs/
